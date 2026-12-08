@@ -1,6 +1,6 @@
 # TuniRemit-DAO
 
-**DS2 2026–2027 · Track 3 · BI1 · G12 · ISG Tunis**
+**2026–2027· ISG Tunis**
 
 Simulation d’un transfert de la diaspora vers un projet régional tunisien. Un agent compare les frais et les risques, le titulaire confirme un dépôt de test, puis un auditeur du gouvernorat contrôle chaque jalon avant son paiement par le contrat Solidity.
 

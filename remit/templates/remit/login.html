@@ -1,0 +1,61 @@
+{% extends "remit/base.html" %}
+{% block title %}Connexion · TuniRemit{% endblock %}
+{% block body %}
+<main class="login-page">
+  <div class="login-visual">
+    <div class="login-visual-content">
+      <a class="brand" href="/" aria-label="TuniRemit, accueil">
+        <span class="brand-mark"><i class="ti ti-arrows-exchange" aria-hidden="true"></i></span>
+        <span><strong>TuniRemit<span class="brand-dot">.</span></strong><small>LABORATOIRE DS2</small></span>
+      </a>
+      <div>
+        <p class="eyebrow mint"><span></span> PROJET 03 · ISG TUNIS</p>
+        <h1>De la diaspora<br>aux régions.</h1>
+        <p>Explorez un transfert en euros, le choix d’une coopérative tunisienne et le paiement sécurisé de ses jalons.</p>
+      </div>
+      <div class="login-path" aria-label="Étapes de la simulation">
+        <span>EUR</span><i class="ti ti-arrow-right" aria-hidden="true"></i>
+        <span>TND</span><i class="ti ti-arrow-right" aria-hidden="true"></i>
+        <span class="last">Jalon vérifié</span>
+      </div>
+    </div>
+  </div>
+  <section class="login-panel">
+    <div class="login-card">
+      {% block auth_content %}
+      <p class="eyebrow"><span></span> BI1 · GROUPE G12</p>
+      <h2>Accéder au laboratoire</h2>
+      <a class="btn primary full signup-link" href="{% url 'session-register' %}">Créer un compte</a>
+      {% if demo_mode %}
+      <p class="muted">Vous pouvez aussi essayer un compte de démonstration.</p>
+      <form class="demo-choices" method="post" action="{% url 'session-login' %}">
+        {% csrf_token %}
+        <button type="submit" name="demo_role" value="diaspora" class="role-button main-role">
+          <span class="mini-icon"><i class="ti ti-wallet" aria-hidden="true"></i></span>
+          <span><strong>Espace diaspora</strong><small>Créer un transfert et déposer un justificatif</small></span>
+          <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+        </button>
+        <button type="submit" name="demo_role" value="audit-kasserine" class="role-button">
+          <span class="mini-icon"><i class="ti ti-shield-check" aria-hidden="true"></i></span>
+          <span><strong>Audit régional · Kasserine</strong><small>Contrôler les jalons et libérer une tranche</small></span>
+          <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+        </button>
+      </form>
+      {% endif %}
+      <details class="account-login" {% if show_login or login_error or not demo_mode %}open{% endif %}>
+        <summary>Connexion avec un compte</summary>
+        <form method="post" action="{% url 'session-login' %}">
+          {% csrf_token %}
+          <label for="username">Identifiant</label><input id="username" name="username" maxlength="150" autocomplete="username" required>
+          <label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+          <p class="msg error" {% if not login_error %}hidden{% endif %} role="alert">{{ login_error }}</p>
+          <div class="button-line"><button class="btn primary" type="submit">Connexion</button><button class="btn subtle" type="button" data-passkey-login>Passkey</button></div>
+          <p class="msg" id="identity-message" role="status" hidden></p>
+        </form>
+      </details>
+      {% endblock %}
+      <p class="login-foot"><i class="ti ti-lock" aria-hidden="true"></i> Données fictives · réseau Anvil local</p>
+    </div>
+  </section>
+</main>
+{% endblock %}

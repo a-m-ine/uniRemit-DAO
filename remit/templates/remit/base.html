@@ -1,0 +1,17 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#112d26">
+  <title>{% block title %}TuniRemit · Laboratoire DS2{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'remit/icons.css' %}">
+  <link rel="stylesheet" href="{% static 'remit/style.css' %}">
+  <script defer src="{% static 'remit/identity.js' %}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body {% block body_attributes %}{% endblock %}>
+  {% block body %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "tuniremit-dao",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {"compile:contract": "node scripts/compile_contract.cjs"},
+  "devDependencies": {"solc": "0.8.30"}
+}

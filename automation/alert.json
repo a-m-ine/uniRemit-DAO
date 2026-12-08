@@ -1,0 +1,99 @@
+{
+  "id": "tuniremitAlertG12",
+  "name": "TuniRemit · Événements d’audit",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tuniremit-alert",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "tuniremitAlertG12-1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        235,
+        0
+      ],
+      "webhookId": "tuniremitAlertG12"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TUNIREMIT_WEB_URL + '/api/v1/webhooks/notification/' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Tuniremit-Key",
+              "value": "={{ $json.headers['x-tuniremit-key'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {event_id: $json.body.event_id, message: $json.body.kind === 'SETTLEMENT' ? 'Paiement Anvil confirmé · jalon ' + $json.body.milestone : ($json.body.kind === 'CRITICAL' ? 'Alerte critique · ' + $json.body.route : 'Justificatif refusé · jalon ' + $json.body.milestone)} }}",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "id": "tuniremitAlertG12-2",
+      "name": "Relais Django",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        470,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "tuniremitAlertG12-3",
+      "name": "Accusé de réception",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        705,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Relais Django",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relais Django": {
+      "main": [
+        [
+          {
+            "node": "Accusé de réception",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none"
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -1,0 +1,33 @@
+{% extends "remit/login.html" %}
+{% block title %}Créer un compte · TuniRemit{% endblock %}
+{% block auth_content %}
+<h2>Créer un compte</h2>
+<p class="muted">Créez votre espace diaspora pour simuler un transfert et retrouver vos dossiers.</p>
+<form class="registration-form" method="post" action="{% url 'session-register' %}">
+  {% csrf_token %}
+  {% if registration_error %}
+  <p class="msg error" role="alert">{{ registration_error }}</p>
+  {% endif %}
+  {% if errors %}
+  <div class="msg error" role="alert">
+    {% for messages in errors.values %}
+      {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div>
+    <label for="registration-username">Identifiant</label>
+    <input id="registration-username" name="username" value="{{ registration_username }}"
+           maxlength="150" autocomplete="username" {% if errors.username %}aria-invalid="true"{% endif %} required>
+  </div>
+  <div>
+    <label for="registration-password">Mot de passe</label>
+    <input id="registration-password" name="password" type="password" minlength="10" maxlength="128"
+           autocomplete="new-password" aria-describedby="registration-password-hint"
+           {% if errors.password %}aria-invalid="true"{% endif %} required>
+    <p class="muted" id="registration-password-hint">Au moins 10 caractères.</p>
+  </div>
+  <button class="btn primary full" type="submit">Créer mon compte</button>
+</form>
+<a class="btn subtle full signup-link" href="{% url 'home' %}?connexion=1">J’ai déjà un compte</a>
+{% endblock %}

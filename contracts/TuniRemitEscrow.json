@@ -1,0 +1,334 @@
+{
+  "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "reviewer",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "ExistingDeposit",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidCommitment",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidDeposit",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidMilestone",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidParties",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "TransferFailed",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "Unauthorized",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "escrowId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint8",
+          "name": "milestone",
+          "type": "uint8"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "commitment",
+          "type": "bytes32"
+        }
+      ],
+      "name": "Approved",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "escrowId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "beneficiary",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "Funded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "escrowId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint8",
+          "name": "milestone",
+          "type": "uint8"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "commitment",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "beneficiary",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "Released",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_DEPOSIT",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "name": "approvals",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "escrowId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint8",
+          "name": "milestone",
+          "type": "uint8"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "commitment",
+          "type": "bytes32"
+        }
+      ],
+      "name": "approve",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "auditor",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "escrows",
+      "outputs": [
+        {
+          "internalType": "address payable",
+          "name": "beneficiary",
+          "type": "address"
+        },
+        {
+          "internalType": "uint8",
+          "name": "nextMilestone",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint128",
+          "name": "remaining",
+          "type": "uint128"
+        },
+        {
+          "internalType": "uint128",
+          "name": "firstTranche",
+          "type": "uint128"
+        },
+        {
+          "internalType": "uint128",
+          "name": "secondTranche",
+          "type": "uint128"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "escrowId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address payable",
+          "name": "beneficiary",
+          "type": "address"
+        },
+        {
+          "internalType": "uint128",
+          "name": "first",
+          "type": "uint128"
+        },
+        {
+          "internalType": "uint128",
+          "name": "second",
+          "type": "uint128"
+        }
+      ],
+      "name": "fund",
+      "outputs": [],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "operator",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "escrowId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint8",
+          "name": "milestone",
+          "type": "uint8"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "commitment",
+          "type": "bytes32"
+        }
+      ],
+      "name": "release",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "usedCommitments",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x60c060405234801561000f575f5ffd5b50604051610bf2380380610bf283398101604081905261002e9161007f565b6001600160a01b038116158061004c57506001600160a01b03811633145b1561006a57604051635b72807f60e11b815260040160405180910390fd5b336080526001600160a01b031660a0526100ac565b5f6020828403121561008f575f5ffd5b81516001600160a01b03811681146100a5575f5ffd5b9392505050565b60805160a051610b026100f05f395f8181610167015281816102ae015261074901525f81816101b2015281816104110152818161067f015261070d0152610b025ff3fe608060405260043610610084575f3560e01c80637264fbf4116100575780637264fbf4146101d457806391402039146101f3578063958ead2014610231578063dd5967c314610244578063eb023b001461026d575f5ffd5b80631c66d792146100885780632d83549c146100a95780633ec045a614610156578063570ca735146101a1575b5f5ffd5b348015610093575f5ffd5b506100a76100a2366004610981565b6102a3565b005b3480156100b4575f5ffd5b5061010f6100c33660046109b4565b5f602081905290815260409020805460018201546002909201546001600160a01b03821692600160a01b90920460ff16916001600160801b0380821692600160801b9092048116911685565b604080516001600160a01b03909616865260ff90941660208601526001600160801b03928316938501939093528116606084015216608082015260a0015b60405180910390f35b348015610161575f5ffd5b506101897f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b03909116815260200161014d565b3480156101ac575f5ffd5b506101897f000000000000000000000000000000000000000000000000000000000000000081565b3480156101df575f5ffd5b506100a76101ee366004610981565b610406565b3480156101fe575f5ffd5b5061022161020d3660046109b4565b60026020525f908152604090205460ff1681565b604051901515815260200161014d565b6100a761023f3660046109e1565b610674565b34801561024f575f5ffd5b5061025f670186cc6acd4b000081565b60405190815260200161014d565b348015610278575f5ffd5b5061025f610287366004610a38565b600160209081525f928352604080842090915290825290205481565b336001600160a01b037f000000000000000000000000000000000000000000000000000000000000000016146102eb576040516282b42960e81b815260040160405180910390fd5b5f83815260208190526040902060ff8316158061030b575060028360ff16115b806103245750805460ff848116600160a01b9092041614155b15610342576040516302e845cd60e61b815260040160405180910390fd5b81158061035c57505f8281526002602052604090205460ff165b8061038157505f84815260016020908152604080832060ff8716845290915290205415155b1561039f57604051636033c4fd60e11b815260040160405180910390fd5b5f84815260016020818152604080842060ff88168086529083528185208790558685526002909252808420805460ff19169093179092559051849287917fa1201b20464fdb8d3d0a4eeccfac34156f1ccd22714a350ce594a80004c8af7c9190a450505050565b336001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000161461044e576040516282b42960e81b815260040160405180910390fd5b5f83815260208190526040902060ff8316158061046e575060028360ff16115b806104875750805460ff848116600160a01b9092041614155b156104a5576040516302e845cd60e61b815260040160405180910390fd5b8115806104cd57505f84815260016020908152604080832060ff871684529091529020548214155b156104eb57604051636033c4fd60e11b815260040160405180910390fd5b5f8360ff1660011461050a5760028201546001600160801b0316610520565b6001820154600160801b90046001600160801b03165b60018301805491925082915f906105419084906001600160801b0316610a76565b92506101000a8154816001600160801b0302191690836001600160801b03160217905550815f01601481819054906101000a900460ff1661058190610a9b565b825460ff9182166101009390930a928302919092021990911617905581546040515f916001600160a01b0316906001600160801b038416908381818185875af1925050503d805f81146105ef576040519150601f19603f3d011682016040523d82523d5f602084013e6105f4565b606091505b5050905080610616576040516312171d8360e31b815260040160405180910390fd5b8254604080516001600160a01b0390921682526001600160801b0384166020830152859160ff88169189917f689741d015fdbd8ecc0bcbc56d7c5d117a2cb1a85fc5868a0b7ad204674ed591910160405180910390a4505050505050565b336001600160a01b037f000000000000000000000000000000000000000000000000000000000000000016146106bc576040516282b42960e81b815260040160405180910390fd5b5f848152602081905260409020546001600160a01b0316156106f157604051633538ffe160e11b815260040160405180910390fd5b83158061070557506001600160a01b038316155b8061074157507f00000000000000000000000000000000000000000000000000000000000000006001600160a01b0316836001600160a01b0316145b8061077d57507f00000000000000000000000000000000000000000000000000000000000000006001600160a01b0316836001600160a01b0316145b8061078f57506001600160801b038216155b806107a157506001600160801b038116155b806107c157506107bd6001600160801b03808316908416610ab9565b3414155b806107d35750670186cc6acd4b000034115b156107f157604051635972996f60e11b815260040160405180910390fd5b6040518060a00160405280846001600160a01b03168152602001600160ff168152602001346001600160801b03168152602001836001600160801b03168152602001826001600160801b03168152505f5f8681526020019081526020015f205f820151815f015f6101000a8154816001600160a01b0302191690836001600160a01b031602179055506020820151815f0160146101000a81548160ff021916908360ff1602179055506040820151816001015f6101000a8154816001600160801b0302191690836001600160801b0316021790555060608201518160010160106101000a8154816001600160801b0302191690836001600160801b031602179055506080820151816002015f6101000a8154816001600160801b0302191690836001600160801b03160217905550905050826001600160a01b0316847fce7089d0668849fb9ca29778c0cbf1e764d9efb048d81fd71fb34c94f26db3683460405161095e91815260200190565b60405180910390a350505050565b803560ff8116811461097c575f5ffd5b919050565b5f5f5f60608486031215610993575f5ffd5b833592506109a36020850161096c565b929592945050506040919091013590565b5f602082840312156109c4575f5ffd5b5035919050565b80356001600160801b038116811461097c575f5ffd5b5f5f5f5f608085870312156109f4575f5ffd5b8435935060208501356001600160a01b0381168114610a11575f5ffd5b9250610a1f604086016109cb565b9150610a2d606086016109cb565b905092959194509250565b5f5f60408385031215610a49575f5ffd5b82359150610a596020840161096c565b90509250929050565b634e487b7160e01b5f52601160045260245ffd5b6001600160801b038281168282160390811115610a9557610a95610a62565b92915050565b5f60ff821660ff8103610ab057610ab0610a62565b60010192915050565b80820180821115610a9557610a95610a6256fea26469706673582212209bf9ae26553526d1b345363a3f3ab1c692da037f923c06750f0099bea840e56264736f6c634300081e0033"
+}

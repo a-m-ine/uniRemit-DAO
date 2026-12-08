@@ -1,0 +1,99 @@
+{
+  "id": "tuniremitIntentG12",
+  "name": "TuniRemit · Intention entrante",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tuniremit-intent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "tuniremitIntentG12-1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        235,
+        0
+      ],
+      "webhookId": "tuniremitIntentG12"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TUNIREMIT_WEB_URL + '/api/v1/webhooks/intent/' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Tuniremit-Key",
+              "value": "={{ $json.headers['x-tuniremit-key'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {username: $json.body.username, text: $json.body.text, request_key: $json.body.request_key} }}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "tuniremitIntentG12-2",
+      "name": "Relais Django",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        470,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "tuniremitIntentG12-3",
+      "name": "Accusé de réception",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        705,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Relais Django",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relais Django": {
+      "main": [
+        [
+          {
+            "node": "Accusé de réception",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none"
+  },
+  "pinData": {},
+  "tags": []
+}

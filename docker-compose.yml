@@ -1,0 +1,105 @@
+name: tuniremit
+
+x-app: &app
+  image: tuniremit-app:local
+  build: .
+  environment: &app-environment
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-demo-tuniremit-local-key-change-before-sharing-2026}
+    DEMO_MODE: ${DEMO_MODE:-1}
+    DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,web}
+    DJANGO_TRUSTED_ORIGINS: ${DJANGO_TRUSTED_ORIGINS:-http://localhost:3000}
+    SECURE_COOKIES: ${SECURE_COOKIES:-0}
+    POSTGRES_DSN: postgresql://tuniremit:${POSTGRES_PASSWORD:-tuniremit-local}@db:5432/tuniremit
+    REDIS_URL: redis://redis:6379/0
+    ANVIL_RPC: http://chain:8545
+    GRPC_TARGET: 127.0.0.1:50051
+    MCP_URL: http://127.0.0.1:8101/mcp
+    MCP_HOST: "127.0.0.1"
+    MCP_ALLOWED_HOSTS: "localhost:8101,127.0.0.1:8101"
+    GRPC_SHARED_SECRET: ${GRPC_SHARED_SECRET:-local-demo-telemetry-secret}
+    N8N_SHARED_SECRET: ${N8N_SHARED_SECRET:-local-demo-workflow-secret}
+    N8N_ALERT_URL: ${N8N_ALERT_URL:-http://automation:5678/webhook/tuniremit-alert}
+    WEBHOOK_SECRET: ${WEBHOOK_SECRET:-local-demo-ingress-secret}
+    WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:-localhost}
+    WEBAUTHN_ORIGIN: ${WEBAUTHN_ORIGIN:-http://localhost:3000}
+    OLLAMA_URL: ${OLLAMA_URL:-}
+    OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+    GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+  volumes:
+    - appdata:/var/lib/tuniremit
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tuniremit
+      POSTGRES_USER: tuniremit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tuniremit-local}
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tuniremit -d tuniremit"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  chain:
+    image: ghcr.io/foundry-rs/foundry:v1.5.1
+    user: "0:0"
+    entrypoint: ["anvil"]
+    command: ["--host", "0.0.0.0", "--chain-id", "31337", "--state", "/chain/state.json", "--state-interval", "2", "--silent"]
+    volumes: [chaindata:/chain]
+    healthcheck:
+      test: ["CMD", "cast", "block-number", "--rpc-url", "http://127.0.0.1:8545"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    <<: *app
+    init: true
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:3000:3000"
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      chain: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/healthz/', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+  automation:
+    image: n8nio/n8n:2.20.0
+    profiles: [automation]
+    entrypoint: ["/bin/sh", "/opt/tuniremit/start.sh"]
+    environment:
+      TZ: Africa/Tunis
+      GENERIC_TIMEZONE: Africa/Tunis
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      TUNIREMIT_WEB_URL: http://web:3000
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - automationdata:/home/node/.n8n
+      - ./automation:/opt/tuniremit:ro
+  ollama:
+    image: ollama/ollama:0.9.6
+    profiles: [llm]
+    volumes: [modeldata:/root/.ollama]
+
+volumes:
+  dbdata:
+  chaindata:
+  appdata:
+  automationdata:
+  modeldata:

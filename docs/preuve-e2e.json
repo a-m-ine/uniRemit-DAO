@@ -1,0 +1,99 @@
+{
+  "checks": [
+    "JWT, inscription, renouvellement et quatre rôles",
+    "gRPC binaire, alerte fournisseur, acquittement et métriques ML",
+    "Darja, FastMCP, boucle de replanification, idempotence et droits régionaux",
+    "Code SMS à usage unique, reprise LangGraph, dépôt Anvil et reçu idempotent",
+    "Justificatif invalide refusé, jalons ordonnés, double paiement empêché et engagements vérifiés",
+    "GraphQL imbriqué et données cloisonnées par rôle",
+    "n8n entrant et sortant, boîte d’audit alimentée"
+  ],
+  "plan_id": "463ff95a-6df3-45ce-a1c6-06bb2c6e18ad",
+  "receipts": [
+    {
+      "id": 11,
+      "remittance": "463ff95a-6df3-45ce-a1c6-06bb2c6e18ad",
+      "kind": "FUND",
+      "sequence": 0,
+      "chain_id": 31337,
+      "contract_address": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+      "tx_hash": "0x27fc7777d11cd901a85f90a5def3c8447047e95473ff789c3cbe9f7c0ecf7845",
+      "block_number": 34,
+      "amount_millimes": 1670506,
+      "commitment": "",
+      "timestamp": "2026-12-03T19:12:45.278845+01:00"
+    },
+    {
+      "id": 12,
+      "remittance": "463ff95a-6df3-45ce-a1c6-06bb2c6e18ad",
+      "kind": "RELEASE",
+      "sequence": 1,
+      "chain_id": 31337,
+      "contract_address": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+      "tx_hash": "0x77955fd620f4b9fb9f62f3b4f01bfd0d85f1519a5b83d168a268612cb9c32585",
+      "block_number": 36,
+      "amount_millimes": 1002303,
+      "commitment": "0xc6a8f2bc5a9e0eb96fd2c1d172576faafeead75deb580ca4ba40d4991bfc1ce2",
+      "timestamp": "2026-12-03T19:12:45.512231+01:00"
+    },
+    {
+      "id": 13,
+      "remittance": "463ff95a-6df3-45ce-a1c6-06bb2c6e18ad",
+      "kind": "RELEASE",
+      "sequence": 2,
+      "chain_id": 31337,
+      "contract_address": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+      "tx_hash": "0x56ee8e3fd6930d25f71314a81f371cdc42cfaf7ab5818ab0d0e087aa9104fa31",
+      "block_number": 38,
+      "amount_millimes": 668203,
+      "commitment": "0xee232b91c1b487e6bc99482192e8e8cae0fedc27e5bef81d571ca55f083c78aa",
+      "timestamp": "2026-12-03T19:12:45.631322+01:00"
+    }
+  ],
+  "ml": {
+    "model": "Isolation Forest",
+    "features": [
+      "Écart au spread nominal",
+      "Ratio de liquidité",
+      "Retard en heures",
+      "Tirage non vérifié"
+    ],
+    "threshold": 0.571712,
+    "train_size": 1440,
+    "calibration_size": 504,
+    "test_size": 720,
+    "positive_cases": 122,
+    "precision": 0.7083,
+    "recall": 0.6967,
+    "f1": 0.7025,
+    "tp": 85,
+    "tn": 563,
+    "fp": 35,
+    "fn": 37,
+    "forecast_mae_bps": 3.83,
+    "forecast_cases": 159,
+    "by_scenario": {
+      "spread": {
+        "total": 28,
+        "detected": 28
+      },
+      "liquidity": {
+        "total": 29,
+        "detected": 25
+      },
+      "lag": {
+        "total": 15,
+        "detected": 15
+      },
+      "supplier": {
+        "total": 24,
+        "detected": 1
+      },
+      "drift": {
+        "total": 26,
+        "detected": 16
+      }
+    }
+  },
+  "verified_n8n_settlement_notifications": 2
+}

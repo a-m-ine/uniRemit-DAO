@@ -1,0 +1,190 @@
+{% extends "remit/base.html" %}
+{% load static %}
+{% block head %}<script defer src="{% static 'remit/app.js' %}"></script>{% endblock %}
+{% block body_attributes %}data-role="{{ request.user.role }}" data-demo="{{ demo_mode|yesno:'1,0' }}" data-map="{% static 'remit/tunisia.geojson' %}"{% endblock %}
+{% block body %}
+<a href="#main" class="skip">Aller au contenu</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation">
+    <a class="brand" href="#overview">
+      <span class="brand-mark"><i class="ti ti-arrows-exchange" aria-hidden="true"></i></span>
+      <span><strong>TuniRemit<span class="brand-dot">.</span></strong><small>LABORATOIRE DS2</small></span>
+    </a>
+    <nav class="menu">
+      <span class="nav-label">ESPACE DE TRAVAIL</span>
+      <button class="nav-item active" data-page="overview"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Vue d’ensemble</button>
+      <button class="nav-item" data-page="transfer"><i class="ti ti-arrows-exchange" aria-hidden="true"></i>{% if request.user.role == "AUDITOR" %}Audit des transferts{% else %}Transferts{% endif %}<span id="nav-review-count" class="nav-count" hidden></span></button>
+      <button class="nav-item" data-page="signals"><i class="ti ti-activity" aria-hidden="true"></i>Télémétrie & ML</button>
+      <button class="nav-item" data-page="ledger"><i class="ti ti-cube" aria-hidden="true"></i>Registre blockchain</button>
+      <span class="nav-label settings-label">PRÉFÉRENCES</span>
+      <button class="nav-item" data-page="account"><i class="ti ti-users" aria-hidden="true"></i>Compte & accès</button>
+      {% if bundle %}<a class="nav-item" href="{% url 'project-package' %}"><i class="ti ti-download" aria-hidden="true"></i>Télécharger le projet</a>{% endif %}
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sandbox-info"><span class="status-light"></span><div><strong>Environnement de test</strong><small>Anvil · chaîne 31337</small></div></div>
+      <form method="post" action="{% url 'session-logout' %}">{% csrf_token %}
+        <button class="user-area" type="submit" title="Se déconnecter">
+          <span class="avatar">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</span>
+          <span><strong>{{ request.user.first_name|default:request.user.username }}</strong><small>{{ request.user.get_role_display }}</small></span>
+          <i class="ti ti-logout" aria-hidden="true"></i>
+        </button>
+      </form>
+    </div>
+  </aside>
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="crumb"><button class="icon-button mobile-menu" id="menu-button" aria-controls="sidebar" aria-expanded="false" aria-label="Afficher le menu"><i class="ti ti-menu" aria-hidden="true"></i></button><span>Espace G12</span><span class="crumb-slash">/</span><strong id="breadcrumb">Vue d’ensemble</strong></div>
+      <div class="top-actions">
+        <span class="live-badge" id="live-status"><span class="status-light"></span><span id="live-label">Connexion au flux</span></span>
+        {% if demo_mode %}
+        <details class="switcher">
+          <summary class="icon-button" aria-label="Changer de rôle" title="Changer de rôle"><i class="ti ti-users" aria-hidden="true"></i><i class="ti ti-chevron-down tiny" aria-hidden="true"></i></summary>
+          <form class="role-switch" method="post" action="{% url 'session-login' %}">{% csrf_token %}
+            <p>Changer de rôle</p>
+            <button type="submit" name="demo_role" value="diaspora">Diaspora</button>
+            <button type="submit" name="demo_role" value="audit-kasserine">Audit · Kasserine</button>
+            <button type="submit" name="demo_role" value="audit-sidi-bouzid">Audit · Sidi Bouzid</button>
+            <button type="submit" name="demo_role" value="admin-demo">Administrateur</button>
+            <button type="submit" name="demo_role" value="service-demo">Service agentique</button>
+          </form>
+        </details>
+        {% endif %}
+      </div>
+    </header>
+    <main id="main" class="page-content">
+      <p class="msg error" id="global-message" role="alert" hidden></p>
+      <section id="page-overview" data-panel>
+        <div class="page-intro">
+          <div><h1>Vue d’ensemble</h1><p>Suivez les corridors de change et le financement des projets régionaux.</p></div>
+          <button class="btn primary" data-jump="transfer"><i class="ti ti-arrow-up-right" aria-hidden="true"></i>{% if request.user.role == "INVESTOR" %}Nouveau transfert{% elif request.user.role == "AUDITOR" %}Ouvrir l’audit{% else %}Voir les transferts{% endif %}</button>
+        </div>
+        <section class="hero">
+          <div class="hero-content">
+            <p class="eyebrow mint"><span></span> CORRIDOR DIASPORA</p>
+            <h2>De l’euro au<br>projet régional.</h2>
+            <p>Comparez les devis puis suivez chaque tranche jusqu’à son reçu sur Anvil.</p>
+            <button class="btn hero-btn" data-jump="transfer">Ouvrir les transferts <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+          </div>
+          <div class="hero-flow" aria-label="Devis en euros, séquestre, règlement en dinars simulés">
+            <div class="flow-track"><span class="flow-node">€</span><span class="flow-link"></span><span class="flow-node center"><i class="ti ti-lock" aria-hidden="true"></i></span><span class="flow-link"></span><span class="flow-node">DT</span></div>
+            <div class="flow-caption"><span>EUR</span><span>SÉQUESTRE</span><span>TND</span></div>
+          </div>
+        </section>
+        <div class="stats" aria-label="Indicateurs">
+          <div class="stat"><span class="stat-icon"><i class="ti ti-chart-line" aria-hidden="true"></i></span><span class="stat-label">Spread actuel</span><strong id="stat-spread">—</strong><span id="stat-route" class="stat-note">Dernière lecture gRPC</span></div>
+          <div class="stat"><span class="stat-icon"><i class="ti ti-map-2" aria-hidden="true"></i></span><span class="stat-label">Projets vérifiés</span><strong id="stat-projects">—</strong><span class="stat-note" id="stat-regions">Catalogue régional</span></div>
+          <div class="stat"><span class="stat-icon warm"><i class="ti ti-alert-triangle" aria-hidden="true"></i></span><span class="stat-label">Alertes critiques</span><strong id="stat-critical">—</strong><span class="stat-note">À traiter</span></div>
+          <div class="stat"><span class="stat-icon violet"><i class="ti ti-receipt" aria-hidden="true"></i></span><span class="stat-label">Reçus de séquestre</span><strong id="stat-receipts">—</strong><span class="stat-note">Visibles pour ce compte</span></div>
+        </div>
+        <div class="overview-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div><h2>Flux de change</h2><p>Spread observé, en pourcentage</p></div>
+              <label class="sr-only" for="overview-route">Route de change</label><select id="overview-route" data-route-select></select>
+            </div>
+            <div class="chart-pad"><canvas id="overview-chart" class="chart" role="img" aria-label="Graphique du spread en temps réel"></canvas><div class="chart-legend"><span><i></i> Spread</span><span><i class="flag"></i> Anomalie</span><span>Heure de Tunis</span></div></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div><h2>Impact régional</h2><p>Gouvernorats du catalogue</p></div><span class="mini-icon"><i class="ti ti-map-2" aria-hidden="true"></i></span></div>
+            <div class="region-layout">
+              <canvas id="region-map" class="region-map" role="img" aria-label="Carte des gouvernorats de Tunisie"></canvas>
+              <div id="regions" class="region-list"></div>
+            </div>
+            <div class="panel-foot"><span id="region-selected">Sélectionnez un gouvernorat</span><small>© OpenStreetMap · geoBoundaries</small></div>
+          </section>
+        </div>
+        <section class="panel overview-activity">
+          <div class="panel-head"><div><h2>Derniers transferts</h2><p>Progression de vos dossiers visibles</p></div><button class="btn subtle small" data-jump="transfer">Tout voir <i class="ti ti-arrow-right" aria-hidden="true"></i></button></div>
+          <div class="table-box" id="recent-plans"></div>
+        </section>
+      </section>
+
+      <section id="page-transfer" data-panel hidden>
+        <div class="page-intro"><div><h1>{% if request.user.role == "AUDITOR" %}Audit des transferts{% else %}Transferts{% endif %}</h1><p>Devis, confirmation du titulaire et justificatifs par jalon.</p></div></div>
+        {% if request.user.role == "INVESTOR" %}
+        <div class="transfer-grid">
+          <section class="panel intent-panel">
+            <div class="panel-head"><div><h2>Nouvelle intention</h2><p>Décrivez le montant, le corridor et le gouvernorat.</p></div><span class="mini-icon"><i class="ti ti-sparkles" aria-hidden="true"></i></span></div>
+            <form id="intent-form" class="form-pad">
+              <label for="intent-text">Demande en français ou en darja</label>
+              <textarea id="intent-text" maxlength="500" minlength="5" rows="4" placeholder="Je veux investir 500 € depuis la France dans une coopérative à Kasserine." required></textarea>
+              <div class="button-line"><button type="button" class="btn subtle small" data-fill="Je veux investir 500 € depuis la France dans une coopérative à Kasserine.">Exemple français</button><button type="button" class="btn subtle small" data-fill="Nheb n7awel 500 euro men Fransa l Kasserine.">Exemple darja</button></div>
+              <button type="submit" class="btn primary full"><i class="ti ti-sparkles" aria-hidden="true"></i>Analyser l’intention</button>
+              <p class="msg" id="intent-message" hidden role="status"></p>
+            </form>
+          </section>
+          <section class="panel reading-panel">
+            <div class="panel-head"><div><h2>Parcours de financement</h2><p>Deux tranches de test, à 60 % et 40 %.</p></div></div>
+            <ol class="simple-steps">
+              <li><i class="ti ti-arrows-exchange" aria-hidden="true"></i><div><strong>Devis et sélection</strong><span>LangGraph compare les routes et appelle le catalogue MCP.</span></div></li>
+              <li><i class="ti ti-lock" aria-hidden="true"></i><div><strong>Autorisation du titulaire</strong><span>Le dépôt en ETH de test représente les TND du devis.</span></div></li>
+              <li><i class="ti ti-shield-check" aria-hidden="true"></i><div><strong>Contrôle du jalon</strong><span>L’auditeur régional valide la pièce avant chaque paiement.</span></div></li>
+            </ol>
+          </section>
+        </div>
+        {% endif %}
+        <section class="panel" id="portfolio">
+          <div class="panel-head"><div><h2>Dossiers visibles</h2><p>Ouvrez un dossier pour voir les étapes exécutées.</p></div><select id="plan-filter" aria-label="Filtrer les dossiers"><option value="">Tous les statuts</option><option value="PROPOSED">À confirmer</option><option value="FUNDED">Sous séquestre</option><option value="COMPLETED">Terminés</option><option value="BLOCKED">Bloqués</option></select></div>
+          <div class="table-box" id="all-plans"></div>
+        </section>
+        <section class="panel detail-panel" id="plan-detail" hidden aria-label="Détail du transfert"></section>
+      </section>
+
+      <section id="page-signals" data-panel hidden>
+        <div class="page-intro"><div><h1>Télémétrie & machine learning</h1><p>Suivez les lectures gRPC, les anomalies et l’évaluation du modèle.</p></div></div>
+        <div class="stats" id="ml-stats"></div>
+        <div class="overview-grid">
+          <section class="panel">
+            <div class="panel-head"><div><h2>Série de spread</h2><p id="forecast-label">Prévision à 24 h</p></div><select id="signal-route" data-route-select aria-label="Filtrer la route du graphique"></select></div>
+            <div class="chart-pad"><canvas id="signals-chart" class="chart" role="img" aria-label="Historique des spreads et anomalies"></canvas><div class="chart-legend"><span><i></i> Spread</span><span><i class="flag"></i> Anomalie</span></div></div>
+          </section>
+          {% if demo_mode or request.user.role == "ADMIN" or request.user.role == "SERVICE" %}
+          <section class="panel">
+            <div class="panel-head"><div><h2>Simulateur gRPC</h2><p>Publiez un lot signé de lectures.</p></div><span class="mini-icon"><i class="ti ti-bolt" aria-hidden="true"></i></span></div>
+            <form class="form-pad simulator-form" id="simulation-form">
+              <label for="scenario">Scénario</label>
+              <select id="scenario"><option value="normal">Lectures normales</option><option value="spread">Pic de spread &gt; 2,5 %</option><option value="supplier">Tirage fournisseur non vérifié</option><option value="liquidity">Chute de liquidité</option><option value="lag">Retard de justificatif</option><option value="drift">Dérive modérée</option></select>
+              <label for="sim-route">Route ciblée</label><select id="sim-route" data-route-select></select>
+              <button class="btn primary full" type="submit"><i class="ti ti-bolt" aria-hidden="true"></i>Publier sur gRPC</button>
+              <p class="msg" id="simulation-message" hidden role="status"></p>
+            </form>
+          </section>
+          {% endif %}
+        </div>
+        <div class="overview-grid lower">
+          <section class="panel"><div class="panel-head"><div><h2>Alertes détectées</h2><p>Modèle, z-score et règles métier</p></div></div><div id="alerts" class="item-list"></div></section>
+          <section class="panel"><div class="panel-head"><div><h2>Évaluation du modèle</h2><p>Échantillons synthétiques séparés dans le temps</p></div></div><div id="model-details" class="form-pad"></div></section>
+        </div>
+      </section>
+
+      <section id="page-ledger" data-panel hidden>
+        <div class="page-intro"><div><h1>Registre blockchain</h1><p>Vérifiez les événements Solidity enregistrés sur le réseau local.</p></div><span class="chip green"><i class="ti ti-cube" aria-hidden="true"></i> Anvil · 31337</span></div>
+        <section class="panel"><div class="panel-head"><div><h2>Transactions et engagements</h2><p>Le registre public contient des empreintes salées. Les pièces restent dans Django.</p></div></div><div class="table-box" id="ledger-list"></div></section>
+        <section class="panel lower" id="notification-panel" hidden><div class="panel-head"><div><h2>Notifications n8n</h2><p>Événements remis à la file d’audit</p></div></div><div class="item-list" id="notifications"></div></section>
+      </section>
+
+      <section id="page-account" data-panel hidden>
+        <div class="page-intro"><div><h1>Compte & accès</h1><p>Gérez l’accès et l’identité de simulation.</p></div></div>
+        <div class="overview-grid">
+          <section class="panel"><div class="panel-head"><div><h2>{{ request.user.first_name|default:request.user.username }}</h2><p>{{ request.user.get_role_display }}{% if request.user.governorate %} · {{ request.user.governorate }}{% endif %}</p></div><span class="mini-icon"><i class="ti ti-users" aria-hidden="true"></i></span></div>
+            <div class="form-pad"><p id="identity-state" class="muted">Vérification du compte…</p><button type="button" class="btn primary" data-passkey-create><i class="ti ti-fingerprint" aria-hidden="true"></i>Enregistrer une passkey</button><p class="msg" id="identity-message" role="status" hidden></p></div>
+          </section>
+          {% if demo_mode %}
+          <section class="panel"><div class="panel-head"><div><h2>Vérification SMS simulée</h2><p>Un code unique affiché pour ce laboratoire.</p></div></div>
+            <div class="form-pad"><button id="sms-start" type="button" class="btn subtle">Générer un code</button>
+              <form id="sms-form" hidden><label for="sms-code">Code à six chiffres</label><input id="sms-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required><button class="btn primary" type="submit">Vérifier le code</button></form>
+              <p class="msg" id="sms-message" role="status" hidden></p>
+            </div>
+          </section>
+          {% endif %}
+        </div>
+      </section>
+      <footer class="app-footer"><span>TuniRemit-DAO · DS2 2026–2027</span><span>ISG Tunis · G12 BI1</span></footer>
+    </main>
+  </div>
+</div>
+<dialog id="receipt-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head"><h2 id="dialog-title">Vérifier le reçu</h2><form method="dialog"><button class="icon-button" aria-label="Fermer"><i class="ti ti-x" aria-hidden="true"></i></button></form></div>
+  <div id="dialog-content" class="dialog-content" role="status"></div>
+</dialog>
+{% endblock %}

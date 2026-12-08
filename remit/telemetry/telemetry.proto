@@ -1,0 +1,33 @@
+syntax = "proto3";
+package tuniremit.telemetry.v1;
+
+service TelemetryIngestService {
+  rpc StreamTelemetry (stream TelemetryPacket) returns (IngestAck);
+  rpc EvaluateNodeAnomaly (EvaluateRequest) returns (EvaluateResponse);
+}
+
+message TelemetryPacket {
+  string id = 1;
+  string route = 2;
+  string observed_at = 3;
+  uint32 spread_bps = 4;
+  uint64 liquidity_millimes = 5;
+  uint32 lag_minutes = 6;
+  bool unverified_draw = 7;
+  string signature_hmac = 8;
+}
+
+message IngestAck {
+  uint32 accepted_count = 1;
+  uint32 duplicate_count = 2;
+  uint32 anomaly_count = 3;
+}
+
+message EvaluateRequest { string route = 1; }
+
+message EvaluateResponse {
+  string packet_id = 1;
+  double isolation_score = 2;
+  string severity = 3;
+  repeated string reasons = 4;
+}
